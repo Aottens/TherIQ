@@ -157,6 +157,8 @@ De log loopt via syslog naar de Mac (ADR-017): EMS-ESP stuurt elke logregel als 
 `tools/ems_syslog_capture.py` zet er de tijd van de Mac voor en schrijft hem naar een bestand.
 
 - [ ] Mac aan de lader, slaapstand tegengehouden met `caffeinate` (klep dicht zonder extern scherm = toch slaap)
+- [ ] Mac op het adres waar EMS-ESP de syslog heen stuurt: `ipconfig getifaddr en0` = `192.168.50.75` (viel op
+      2026-11-28 terug naar .147)
 - [ ] Vanuit de repo-root, in een eigen terminaltab die 24 u open blijft:
 
 ```bash

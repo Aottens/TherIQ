@@ -22,7 +22,7 @@ Eén regel per syslog-bericht van EMS-ESP, geschreven door `tools/ems_syslog_cap
 | Veld | Betekenis |
 | --- | --- |
 | `2026-11-25T20:31:08.937` | Lokale tijd van de Mac bij ontvangst (ms) |
-| `<117>1 2026-11-25T20:32:11.000000+01:00 ems-esp telegram - - -` | Syslog-kop (RFC 5424) met de tijd van EMS-ESP. Zonder NTP neemt EMS-ESP de klok over van de thermostaat (telegram `06`); die liep op 2026-11-25 ruim een minuut vóór. `telegram` is de bron binnen EMS-ESP (andere: `shell`, `telnet`, `emsesp`) |
+| `<117>1 2026-11-25T20:32:11.000000+01:00 ems-esp telegram - - -` | Syslog-kop (RFC 5424) met de tijd van EMS-ESP. Zonder NTP neemt EMS-ESP de klok over van de thermostaat (telegram `06`); die liep op 2026-11-25 ruim een minuut vóór. Zolang EMS-ESP sinds een herstart nog geen tijd heeft, staat er `-` in plaats van de tijd (zo in de logs van 2026-11-28 en -29). `telegram` is de bron binnen EMS-ESP (andere: `shell`, `telnet`, `emsesp`) |
 | `000+00:02:27.342` | Uptime van EMS-ESP (dagen+uu:mm:ss.mmm): de nauwkeurige tijdbasis voor pollritme en antwoordtijden |
 | `N` | Niveau: `N` = NOTICE (telegrammen), `I` = INFO, `W` = WARNING |
 | `21` | Volgnummer van de logregel; een sprong betekent een verloren UDP-pakket |

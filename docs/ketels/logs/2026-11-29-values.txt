@@ -1,0 +1,120 @@
+������������
+┌─────────────────────────────────────┐
+│  EMS-ESP version 3.9.1              │
+│                                     │
+│  help to show available commands    │
+│  su to access admin commands        │
+│                                     │
+│  https://emsesp.org                 │
+│                                     │
+└─────────────────────────────────────┘
+
+ems-esp:$ 2026-11-29T09:38:47.971 I 0: [shell] User session opened on console pty0
+ems-esp:$ ems-esp:$ sems-esp:$ shems-esp:$ shoems-esp:$ showems-esp:$ show ems-esp:$ show dems-esp:$ show deems-esp:$ show devems-esp:$ show deviems-esp:$ show devicems-esp:$ show deviceems-esp:$ show devices
+These EMS devices are currently active:
+
+Boiler: Topline, GB162 (DeviceID:0x08, ProductID:115, Version:03.06) (74)
+ Received telegram type IDs: 0x10 0x11 0x15 0x1C 0x18 0x19 0x34 0x04 
+ Fetched telegram type IDs: 0x14 0x16 0x33 
+ Pending telegram type IDs: 0xBF 0xC2 0xC6 0x1A 0x35 0x27 0x2A 0xD1 0xE3 0xE4 0xE5 0xE6 0xE9 0xEA 0xEB 0x28 0x2E0 0x2CC 0x2E 0x3B 
+ Ignored telegram type IDs: 
+
+Thermostat: RC20, Moduline 300 (DeviceID:0x17, ProductID:77, Version:03.03) (11)
+ Received telegram type IDs: 0xA3 0x06 0xA2 
+ Fetched telegram type IDs: 0x91 0xA8 0x90 0x8F 
+ Pending telegram type IDs: 0x12 0x13 
+ Ignored telegram type IDs: 
+
+Controller Module: BC10 (DeviceID:0x09, ProductID:114, Version:01.03) (0)
+
+ems-esp:$ ems-esp:$ ems-esp:$ sems-esp:$ shems-esp:$ shoems-esp:$ showems-esp:$ show ems-esp:$ show vems-esp:$ show vaems-esp:$ show valems-esp:$ show valuems-esp:$ show valueems-esp:$ show values
+Boiler: Topline, GB162 (DeviceID:0x08, ProductID:115, Version:03.06) (74)
+  force heating off (heatingoff): off 
+  heating active (heatingactive): on 
+  tapwater active (tapwateractive): off 
+  selected flow temperature (selflowtemp): 80 °C
+  heating pump modulation (heatingpumpmod): 90 %
+  current flow temperature (curflowtemp): 65.3 °C
+  return temperature (rettemp): 52.5 °C
+  mixing switch temperature (switchtemp): 0 °C
+  system pressure (syspress): 2.5 bar
+  actual boiler temperature (boiltemp): 62.8 °C
+  gas (burngas): on 
+  gas stage 2 (burngas2): off 
+  flame current (flamecurr): 36.8 µA
+  fan (fanwork): on 
+  ignition (ignwork): off 
+  oil preheating (oilpreheat): off 
+  burner max power (burnmaxpower): 85 %
+  burner min period (burnminperiod): 10 
+  hysteresis on temperature (boilhyston): -6 °C
+  hysteresis off temperature (boilhystoff): 6 °C
+  heating activated (heatingactivated): on 
+  heating temperature (heatingtemp): 80 °C
+  heating pump (heatingpump): on 
+  boiler pump max power (pumpmodmax): 90 %
+  boiler pump min power (pumpmodmin): 50 %
+  boiler pump mode (pumpmode): deltaP-2 
+  pump delay (pumpdelay): 1 
+  burner selected max power (selburnpow): 85 %
+  burner current power (curburnpow): 85 %
+  burner starts (burnstarts): 181054 
+  total burner operating time (burnworkmin): 1111 days 14 hours 39 minutes 
+  burner stage 2 operating time (burn2workmin): 0 days 0 hours 0 minutes 
+  total heat operating time (heatworkmin): 982 days 23 hours 23 minutes 
+  burner starts heating (heatstarts): 53345 
+  total UBA operating time (ubauptime): 5535 days 13 hours 50 minutes 
+  last error code (lastcode): 2E(207) 29.11.2026 01:55 (0 min) 
+  service code (servicecode): -H 
+  service code number (servicecodenumber): 200 
+  maintenance message (maintenancemessage): H00 
+  maintenance scheduled (maintenance): off 
+  time to next maintenance (maintenancetime): 6000 hours
+  next maintenance date (maintenancedate): 01.01.2004 
+  dhw set temperature (settemp): 60 °C
+  dhw selected temperature (seltemp): 60 °C
+  dhw type (type): buffer 
+  dhw comfort (comfort): hot 
+  dhw flow temperature offset (flowtempoffset): 20 °C
+  dhw charge optimization (chargeoptimization): off 
+  dhw circulation pump available (circpump): on 
+  dhw charging type (chargetype): 3-way valve 
+  dhw hysteresis on temperature (hyston): -5 °C
+  dhw disinfection temperature (disinfectiontemp): 70 °C
+  dhw circulation pump mode (circmode): 2x3min 
+  dhw circulation active (circ): off 
+  dhw current intern temperature (curtemp): 51.5 °C
+  dhw current tap water flow (curflow): 0 l/min
+  dhw storage intern temperature (storagetemp1): 51.5 °C
+  dhw activated (activated): on 
+  dhw one time charging (onetime): off 
+  dhw disinfecting (disinfecting): off 
+  dhw charging (charging): off 
+  dhw recharging (recharging): off 
+  dhw temperature ok (tempok): on 
+  dhw active (active): off 
+  dhw 3-way valve active (3wayvalve): off 
+  dhw charge pump (chargepump): off 
+  dhw starts (starts): 127709 
+  dhw active time (workm): 128 days 15 hours 16 minutes 
+  nominal Power (nompower): 25 kW
+  total energy (nrgtotal): 0.35 kWh
+  energy heating (nrgheat): 0.35 kWh
+  dhw energy (nrg): 0 kWh
+
+Thermostat: RC20, Moduline 300 (DeviceID:0x17, ProductID:77, Version:03.03) (11)
+  date/time (datetime): 29.11.2026 09:38 
+  hc1 selected room temperature (seltemp): 18 °C
+  hc1 current room temperature (currtemp): 15.7 °C
+  hc1 operating mode (mode): manual 
+  hc1 manual temperature (manualtemp): 18 °C
+  hc1 temperature when mode is off (offtemp): 7 °C
+  hc1 day temperature T2 (daytemp2): 16 °C
+  hc1 day temperature T3 (daytemp3): 17.5 °C
+  hc1 day temperature T4 (daytemp4): 18.5 °C
+  hc1 night temperature T1 (nighttemp): 14 °C
+  hc1 program switchtime (switchtime): 00 mo 07:00 T1 
+
+Controller Module: BC10 (DeviceID:0x09, ProductID:114, Version:01.03) (0)
+
+ems-esp:$ 
