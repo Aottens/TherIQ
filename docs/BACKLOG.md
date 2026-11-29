@@ -14,7 +14,7 @@ Build B: TQ-03 + TQ-12 (klaar, #6).
 Build C: TQ-09 (klaar, #17; run aan de ketel 2026-11-28/29).
 Build D: TQ-11 (klaar, #14).
 Build E: TQ-22 + TQ-23 (klaar, #16).
-Build F: TQ-10 (klaar, #PR).
+Build F: TQ-10 (klaar, #18).
 
 ## Fase 0 — bewijs op devkits
 
@@ -29,7 +29,7 @@ Build F: TQ-10 (klaar, #PR).
 | TQ-07 | SHT45-driver (I²C, CRC-controle, middeling) levert temperatuur en RV aan het Matter-endpoint; CRC en filter hebben host tests. | WP0.3 | M | todo |
 | TQ-08 | Temperatuur in Apple Home en HA wijkt < 0,3 °C af van een referentiethermometer naast de sensor. | WP0.3 | S | todo |
 | TQ-09 | BBQKees-interfacebord met EMS-ESP op een klassieke ESP32 hangt alleen lezend aan de ketel; ruwe buslog van ≥ 24 u staat in `docs/ketels/logs/`. | WP0.4 | M | done (2026-11-29, #17; run `docs/tests/runs/2026-11-28-TQ-09.md`; ADR-017) |
-| TQ-10 | `docs/ketels/nefit-topline-compact-hrc25-cw4.md` beschrijft lees-/schrijfwaarden, pollritme en antwoordtijden uit de log. | WP0.4 | S | done (2026-11-29, #PR; ADR-022) |
+| TQ-10 | `docs/ketels/nefit-topline-compact-hrc25-cw4.md` beschrijft lees-/schrijfwaarden, pollritme en antwoordtijden uit de log. | WP0.4 | S | done (2026-11-29, #18; ADR-022) |
 | TQ-11 | Ketel-API (`boiler_api`) als C++-interface met ADR: setpoint, CV aan/uit, status, modulatie, aanvoer/retour, druk, buiten, storing. | WP0.5 | S | done (2026-11-25, #14; ADR-020) |
 | TQ-12 | EMS-frame encode/decode en CRC met host tests (protocolkennis uit EMS-ESP, bronvermelding en NOTICE). | WP0.5 | M | done (2026-11-23, #6) |
 | TQ-13 | EMS-interface voor de C6 gekozen en besteld. | WP0.5 | S | done (2026-11-18, ADR-013) |
