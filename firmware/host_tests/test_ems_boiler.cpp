@@ -9,8 +9,9 @@
 //   with the values EMS-ESP showed for them (2026-11-29-values.txt);
 // - the first 0x18 with fault 2E (207), low water pressure, and the first one
 //   after refilling, from docs/ketels/logs/2026-11-28-txoff.log.gz:
-//     gzcat docs/ketels/logs/2026-11-28-txoff.log.gz | grep 'Rx: 08 00 18 ' \
-//       | awk '/ 32 45 00 CF /{if(!e){print;e=1};next} e{print;exit}'
+//     gzcat docs/ketels/logs/2026-11-28-txoff.log.gz | grep 'Rx: 08 00 18 ' |
+//       awk '/ 32 45 00 CF /{if(!e){print;e=1};next} e{print;exit}'
+// (no backslash at the end of a // line: GCC -Wcomment, -Werror)
 
 // assert() is the whole test framework (ADR-016); keep it on in every build.
 #undef NDEBUG
