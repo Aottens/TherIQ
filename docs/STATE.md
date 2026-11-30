@@ -9,10 +9,10 @@ is staat in `BACKLOG.md`, waarom in `DECISIONS.md`. Herschrijven, nooit aanvulle
   tegelijk in Apple Home en Home Assistant (multi-admin, R3 gehaald). R1 wordt gemeten in de run van TQ-29 (ADR-015).
 - Host tests draaien in CI als job `host-tests` (CMake + CTest + `assert`, ADR-016). Pure logica staat in
   componenten onder `firmware/ketelunit/components/`, zonder IDF-includes; `firmware/host_tests/` test dezelfde bron.
-- De EMS-keten zonder hardware staat er: `ems_frame` (CRC, decode, encode) → `ems_boiler` (`apply()` zet de
-  broadcasts `0x18`/`0x19` om in `boiler::State`; getest op de vectoren uit de ketelbeschrijving §8 en op de echte
-  storing 2E en het herstel van zo 29-11; offset ≠ 0 overgeslagen, komt in de logs niet voor) → `boiler_api`
-  (snapshot, start alleen-lezen, ADR-020). De firmware gebruikt ze nog niet; dat doet de EMS-driver (TQ-14).
+- De EMS-keten staat er, alleen luisterend: UART1 (`ems_driver/ems_uart.cpp`, break-detectie, TX alleen hoog
+  gehouden) → `ems_driver::EmsBoiler` (afbakenen op de break, tellers) → `ems_frame` → `ems_boiler` (`0x18`/`0x19`)
+  → `boiler_api`-snapshot (ADR-020, ADR-023). `main` logt elke 10 s aanvoer, retour, modulatie, druk, status,
+  servicecode en de tellers. Op de echte bus nog niet gedraaid: dat is de gate-3-run van TQ-14.
 - De kamerregeling staat er als pure logica: component `control` (hysterese en weekschema, ADR-021). Nog niet
   aangeroepen in `main`; dat doet TQ-24.
 - HA draait op HA OS op een Raspberry Pi 4 (192.168.50.39) met de Matter-integratie.
@@ -22,16 +22,16 @@ is staat in `BACKLOG.md`, waarom in `DECISIONS.md`. Herschrijven, nooit aanvulle
 - EMS-ESP v3.9.1 met het BBQKees-bord hangt nog aan de service-jack, *EMS Tx Mode* Off: zendt niets.
 
 ## Volgende
-Build H, TQ-14: EMS-driver op de C6-Zero (UART 9600, break-detectie, alleen luisteren, geen Tx) voedt `ems_boiler`
-en laat aanvoer, retour en modulatie van de eigen ketel zien; gate3-checklist voor de run aan de ketel.
-- **Het BBQKees-bord verhuist** van de klassieke ESP32 met EMS-ESP naar de C6-Zero (ADR-013). Vanaf dan luistert
-  EMS-ESP niet meer mee; wil Aernout een vergelijkingslog, dan eerst nog een korte log met EMS-ESP maken.
-- Het bord is niet galvanisch gescheiden: de C6-Zero aan de ketel via een netadapter voeden, niet via de Mac.
-Daarna TQ-24 (lus sluiten); TQ-15 (schrijven) pas na Aernouts keuze hieronder.
+De run van TQ-14 aan de ketel, met Aernout stap voor stap in de chat: `docs/tests/ems-driver-listen.md`.
+- Eerst de EMS-ESP-waarden noteren als referentie, dan het BBQKees-bord naar de C6-Zero (RX GPIO 2, TX GPIO 3,
+  VCC 3V3). Log via USB met de MacBook op de accu (ADR-023), daarna het bord terug naar EMS-ESP.
+- `errors` ≈ 0 bewijst dat de break-afhandeling klopt; `polls` per minuut beantwoordt §1 van de ketelbeschrijving.
+Daarna TQ-24 (lus sluiten, wacht ook op TQ-07); TQ-15 (schrijven) pas na Aernouts keuze hieronder.
 
 Zodra de SHT45-breakout er is: TQ-07 (SHT45-driver) + TQ-31 (vendor- en productnaam) als één build die toch flasht.
 
 ## Wacht op Aernout
+- **Run TQ-14** aan de ketel (checklist hierboven), daarna merge van het runbestand.
 - **Waterdruk CV**: zakte naar 0,1 bar, storing 2E van zo 01:55 tot het bijvullen om 08:32; warm 2,6 bar. Lek of
   expansievat laten nakijken (ketelbeschrijving §7), anders kan de 48 u-run (TQ-25) stranden op 2E.
 - Inkoop (`docs/FASE-0.md`, inkooplijst): bij HobbyElectronica de ESP32-C6 DevKit C 16 MB (HE1251), de rotary
@@ -39,7 +39,7 @@ Zodra de SHT45-breakout er is: TQ-07 (SHT45-driver) + TQ-31 (vendor- en productn
   logic analyzer. E-paper en encoder eerst: zonder die twee kan TQ-27 niet beginnen.
 
 ## Geblokkeerd
-- TQ-07: wacht op de SHT45-breakout. TQ-24: wacht op TQ-07 en TQ-14.
+- TQ-07: wacht op de SHT45-breakout. TQ-24: wacht op TQ-07 en de run van TQ-14.
 - Gate van fase 0: R1 wacht op TQ-29 (kamerunit aan de wand).
 
 ## Aan Aernout te beslissen
@@ -64,6 +64,6 @@ Zodra de SHT45-breakout er is: TQ-07 (SHT45-driver) + TQ-31 (vendor- en productn
 - Lange log op de Mac: eerst `ipconfig getifaddr en0` = `192.168.50.75`, anders komt de syslog nergens aan.
   Logs: `python3 tools/ems_log_stats.py <log>`.
 - Waveshare C6-Zero: flashen lukt niet? BOOT ingedrukt houden bij het insteken van USB. Led wil RGB-volgorde
-  (`CONFIG_THERIQ_RGB_LED_ORDER_RGB=y`); op de DevKitC-1 waarschijnlijk GRB.
+  (`CONFIG_THERIQ_RGB_LED_ORDER_RGB=y`). Linker header: 5V, GND, 3V3, GPIO 0–5; rechts TX/RX (UART0), 14, 15, 18–22.
 - Seriële console via USB: `matter onboardingcodes ble`, `matter config`, `matter esp attribute get 0x1 0x201 0x1c`.
 - EMS-type-id's in TherIQ volgen EMS-ESP: EMS+-typebytes `01 A5` zijn type `0x02A5`. Neem id's uit EMS-ESP letterlijk.
