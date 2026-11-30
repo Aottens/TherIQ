@@ -24,7 +24,8 @@ ethernet erbij. De seriële log komt alleen via USB naar buiten, dus:
 - Een netadapter alleen als de C6 zonder log moet doordraaien; voor deze run niet nodig.
 
 ## Benodigd
-- [ ] Waveshare ESP32-C6-Zero met de TherIQ-firmware (fabrics blijven staan, zie *Flashen*)
+- [ ] Waveshare ESP32-C6-Zero met de TherIQ-firmware (al geflasht op 30-11 met `0403b87`; koppeling met Apple Home en
+      HA is daarbij gewist, zie *Flashen*. Voor deze run niet nodig)
 - [ ] BBQKees EMS Interface Board V3.1, nu nog aan de klassieke ESP32 met EMS-ESP (in huis)
 - [ ] EMS service cable (jack) van TQ-09 (in huis)
 - [ ] 4 dupont-draadjes female-female (in huis)
@@ -34,9 +35,11 @@ ethernet erbij. De seriële log komt alleen via USB naar buiten, dus:
 ## Image ophalen en flashen (C6 alleen aan de Mac, niet aan de ketel)
 - [ ] Groene run van de PR-branch of van `main` na de merge: github.com/Aottens/TherIQ/actions → workflow *firmware*
       → artifact onderaan. Commit van de run: ________
-- [ ] Flashen **zonder** `erase-flash`, zodat de koppeling met Apple Home en HA blijft:
-      `uvx --from esptool==5.1.0 esptool --port /dev/cu.usbmodem1101 write-flash 0x0 build/theriq-ketelunit.bin`
-      (lukt het niet: BOOT ingedrukt houden tijdens het insteken van USB)
+- [ ] Flashen (overslaan als het bord al `0403b87` of nieuwer draait):
+      `uvx --from esptool==5.1.0 esptool --port /dev/cu.usbmodem101 write-flash 0x0 build/theriq-ketelunit.bin`
+      (poort kan ook `usbmodem1101` heten: `ls /dev/cu.usbmodem*`; lukt het niet: BOOT ingedrukt houden tijdens het
+      insteken van USB). **Let op:** dit image is een merged bin vanaf 0x0 en vult de NVS-partitie met `0xFF`, dus de
+      koppeling met Apple Home en HA verdwijnt ook zonder `erase-flash`. Na de run opnieuw koppelen
 - [ ] Opstartlog (ESP Web Flasher-console of `screen /dev/cu.usbmodem1101 115200`) toont
       `EMS listen-only on UART1, RX GPIO2, TX GPIO3 held high` en `TherIQ boiler unit started`
 - [ ] Elke 10 s een regel van `ems` met `flow -- C, return -- C, modulation -- %, …` en `telegrams 0, polls 0,
@@ -48,7 +51,9 @@ Na het verhuizen luistert EMS-ESP niet meer mee. Noteer daarom eerst wat EMS-ESP
 - [ ] EMS-ESP web-UI → *Dashboard* → *Boiler*, tijd: ________
       aanvoer (`curflowtemp`) ________ °C, retour (`rettemp`) ________ °C, vermogen (`curburnpow`) ________ %,
       druk (`syspress`) ________ bar, servicecode ________
-- [ ] Tegelijk afgelezen: manometer op de ketel ________ bar, ketelscherm toont ________
+- [ ] Tegelijk afgelezen: ketelscherm toont ________ (de manometer in de bijkeuken is niet betrouwbaar: de druk
+      vergelijken we met `syspress` van EMS-ESP)
+      Of zonder web-UI: `curl -s http://ems-esp.local/api/boiler` geeft dezelfde velden als JSON
 
 ## Bord verhuizen
 - [ ] Jack uit de ketel (EMS-ESP is nu van de bus)
@@ -73,7 +78,8 @@ Na het verhuizen luistert EMS-ESP niet meer mee. Noteer daarom eerst wat EMS-ESP
 - [ ] Binnen 10 s na aansluiten een `ems`-regel met getallen bij `flow`, `return` en `modulation`. Eerste regel met
       waarden, letterlijk: ________________________________________________
 - [ ] **Vergelijken**, binnen een minuut tegelijk afgelezen:
-      manometer ________ bar en `pressure` ________ bar (verschil ≤ 0,2 bar);
+      `syspress` van EMS-ESP hierboven ________ bar en `pressure` ________ bar (verschil ≤ 0,2 bar; de druk zakt
+      door een bekend lek, dus rekening houden met de tijd ertussen);
       ketelscherm ________ en `code` ________ (zelfde servicecode, of uitleg);
       `flow`, `return`, `modulation` liggen in de buurt van de EMS-ESP-waarden hierboven, rekening houdend met de tijd
       ertussen (de ketel moduleert): ________
