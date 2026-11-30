@@ -52,3 +52,12 @@ add_test(NAME TQ-22_onoff_controller COMMAND test_onoff_controller)
 add_executable(test_week_schedule test_week_schedule.cpp)
 target_link_libraries(test_week_schedule control)
 add_test(NAME TQ-23_week_schedule COMMAND test_week_schedule)
+
+# Boiler broadcasts 0x18 and 0x19 to boiler::State (TQ-32).
+add_library(ems_boiler ${COMPONENTS}/ems_boiler/ems_boiler.cpp)
+target_include_directories(ems_boiler PUBLIC ${COMPONENTS}/ems_boiler/include)
+target_link_libraries(ems_boiler PUBLIC ems_frame boiler_api)
+
+add_executable(test_ems_boiler test_ems_boiler.cpp)
+target_link_libraries(test_ems_boiler ems_boiler)
+add_test(NAME TQ-32_ems_boiler COMMAND test_ems_boiler)
