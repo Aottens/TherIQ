@@ -61,3 +61,13 @@ target_link_libraries(ems_boiler PUBLIC ems_frame boiler_api)
 add_executable(test_ems_boiler test_ems_boiler.cpp)
 target_link_libraries(test_ems_boiler ems_boiler)
 add_test(NAME TQ-32_ems_boiler COMMAND test_ems_boiler)
+
+# EMS driver without the UART (TQ-14): break-delimited bytes to the snapshot.
+# Only the pure source; ems_uart.cpp is ESP-IDF and builds in the firmware.
+add_library(ems_driver ${COMPONENTS}/ems_driver/ems_driver.cpp)
+target_include_directories(ems_driver PUBLIC ${COMPONENTS}/ems_driver/include)
+target_link_libraries(ems_driver PUBLIC ems_boiler)
+
+add_executable(test_ems_driver test_ems_driver.cpp)
+target_link_libraries(test_ems_driver ems_driver)
+add_test(NAME TQ-14_ems_driver COMMAND test_ems_driver)
