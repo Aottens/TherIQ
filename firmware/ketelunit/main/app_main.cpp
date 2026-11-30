@@ -6,12 +6,17 @@
 //   endpoint 0  Root Node (mandatory, created by node::create)
 //   endpoint 1  Thermostat, heating only (SystemMode Off/Heat)
 // LocalTemperature comes from a fake sensor (slow sine around 20 °C) until the
-// SHT45 driver replaces it (TQ-07). Nothing drives the boiler yet.
+// SHT45 driver replaces it (TQ-07).
+// The unit also listens to the EMS bus (TQ-14), listen-only: it decodes what
+// the boiler reports and logs it every 10 s. Nothing drives the boiler yet.
 // Holding BOOT for 10 s does a Matter factory reset (fabrics + Wi-Fi); the
 // RGB LED shows the countdown.
 
+#include <cinttypes>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 #include <esp_err.h>
 #include <esp_log.h>
@@ -31,6 +36,10 @@
 
 #include <setup_payload/OnboardingCodesUtil.h>
 #include <app/server/Server.h>
+
+#include "boiler_api.h"
+#include "ems_driver.h"
+#include "ems_uart.h"
 
 static const char *TAG = "theriq";
 
@@ -74,6 +83,69 @@ static void sensor_task(void * /*arg*/)
         esp_matter_attr_val_t val = esp_matter_nullable_int16(fake_room_temperature());
         attribute::report(s_thermostat_endpoint_id, Thermostat::Id,
                           Thermostat::Attributes::LocalTemperature::Id, &val);
+    }
+}
+
+// --- EMS bus log ------------------------------------------------------------
+//
+// The EMS driver: fed by its UART task (ems_uart.cpp), read here. Lives for
+// the whole program, as start_uart() requires.
+static ems_driver::EmsBoiler s_boiler;
+
+static constexpr TickType_t kEmsLogInterval = pdMS_TO_TICKS(10 * 1000);
+
+// "65.3 C" when valid, "-- C" when not (yet) read, "n/a" when the boiler does
+// not have it. Writes into `buf` unless it returns "n/a".
+static const char *format_reading(char *buf, size_t size, const boiler::Reading<float> &r, int decimals,
+                                  const char *unit)
+{
+    if (r.availability == boiler::Availability::kUnsupported) {
+        return "n/a";
+    }
+    if (r.valid()) {
+        snprintf(buf, size, "%.*f %s", decimals, static_cast<double>(r.value), unit);
+    } else {
+        snprintf(buf, size, "-- %s", unit);
+    }
+    return buf;
+}
+
+// `if_true` / `if_false` when valid, "--" when not.
+static const char *format_reading(const boiler::Reading<bool> &r, const char *if_true, const char *if_false)
+{
+    if (!r.valid()) {
+        return "--";
+    }
+    return r.value ? if_true : if_false;
+}
+
+// One line every 10 s with what the boiler reported and the bus counters.
+// The gate-3 checklist quotes this format: change both together.
+static void ems_log_task(void * /*arg*/)
+{
+    for (;;) {
+        vTaskDelay(kEmsLogInterval);
+        const boiler::State s = s_boiler.state();
+        const ems_driver::Counters c = s_boiler.counters();
+
+        char flow[16];
+        char ret[16];
+        char modulation[16];
+        char pressure[16];
+        char code[16] = "--";
+        if (s.fault_code.valid()) {
+            snprintf(code, sizeof code, "%s %u", s.fault_code.value.display,
+                     static_cast<unsigned>(s.fault_code.value.number));
+        }
+        ESP_LOGI("ems",
+                 "flow %s, return %s, modulation %s, pressure %s, burner %s, heating %s, fault %s, code %s"
+                 " | telegrams %" PRIu32 ", polls %" PRIu32 ", errors %" PRIu32,
+                 format_reading(flow, sizeof flow, s.flow_c, 1, "C"),
+                 format_reading(ret, sizeof ret, s.return_c, 1, "C"),
+                 format_reading(modulation, sizeof modulation, s.modulation_pct, 0, "%"),
+                 format_reading(pressure, sizeof pressure, s.pressure_bar, 1, "bar"),
+                 format_reading(s.burner_on, "on", "off"), format_reading(s.heating_active, "on", "off"),
+                 format_reading(s.fault, "yes", "no"), code, c.telegrams, c.polls, c.errors);
     }
 }
 
@@ -319,6 +391,11 @@ extern "C" void app_main()
         lock::ScopedChipStackLock chip_lock(portMAX_DELAY);
         PrintOnboardingCodes(chip::RendezvousInformationFlags(chip::RendezvousInformationFlag::kBLE));
     }
+
+    // Listen to the EMS bus (listen-only, TQ-14) and log what it reports.
+    // 3 KB stack: the log line formats floats, which needs some stack.
+    ems_driver::start_uart(s_boiler, CONFIG_THERIQ_EMS_RX_GPIO, CONFIG_THERIQ_EMS_TX_GPIO);
+    xTaskCreate(ems_log_task, "ems_log", 3072, nullptr, 2, nullptr);
 
     // 4 KB stack: enough for logging and one attribute report.
     xTaskCreate(sensor_task, "fake_sensor", 4096, nullptr, 5, nullptr);

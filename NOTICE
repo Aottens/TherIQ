@@ -13,6 +13,9 @@ EMS-ESP
   firmware/ketelunit/components/ems_frame/ (from tag v3.9.1,
   src/core/telegram.cpp), the offsets, scaling and status bits of the
   boiler telegrams 0x18 and 0x19 in firmware/ketelunit/components/ems_boiler/
-  (from tag v3.9.1, src/devices/boiler.cpp), and the real telegrams used as
+  (from tag v3.9.1, src/devices/boiler.cpp), the break handling of the UART
+  (a telegram ends at a break, which arrives as one extra 0x00 byte; lengths
+  2 and 6..33) in firmware/ketelunit/components/ems_driver/ (from tag v3.9.1,
+  src/uart/emsuart_esp32.cpp), and the real telegrams used as
   test vectors in firmware/host_tests/test_ems_frame.cpp (from tag v3.9.1,
   src/test/test.cpp).

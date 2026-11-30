@@ -16,7 +16,7 @@ Build D: TQ-11 (klaar, #14).
 Build E: TQ-22 + TQ-23 (klaar, #16).
 Build F: TQ-10 (klaar, #18).
 Build G: TQ-32 (klaar, #19).
-Build H: TQ-14 (UART-driver, gate 3).
+Build H: TQ-14 (gate 3, #20).
 
 ## Fase 0 — bewijs op devkits
 
@@ -35,7 +35,7 @@ Build H: TQ-14 (UART-driver, gate 3).
 | TQ-11 | Ketel-API (`boiler_api`) als C++-interface met ADR: setpoint, CV aan/uit, status, modulatie, aanvoer/retour, druk, buiten, storing. | WP0.5 | S | done (2026-11-25, #14; ADR-020) |
 | TQ-12 | EMS-frame encode/decode en CRC met host tests (protocolkennis uit EMS-ESP, bronvermelding en NOTICE). | WP0.5 | M | done (2026-11-23, #6) |
 | TQ-13 | EMS-interface voor de C6 gekozen en besteld. | WP0.5 | S | done (2026-11-18, ADR-013) |
-| TQ-14 | EMS-driver op de C6-Zero (UART 9600, break-detectie, alleen luisteren zonder Tx) voedt `ems_boiler` en leest aanvoer, retour en modulatie van de eigen ketel; gate3-checklist. | WP0.5 | M | todo |
+| TQ-14 | EMS-driver op de C6-Zero (UART 9600, break-detectie, alleen luisteren zonder Tx) voedt `ems_boiler` en leest aanvoer, retour en modulatie van de eigen ketel; gate3-checklist. | WP0.5 | M | gate3: `docs/tests/ems-driver-listen.md` (#20; ADR-023) |
 | TQ-15 | Na akkoord schrijft de firmware een aanvoersetpoint en volgt de ketel dat aantoonbaar (log); terugweg beschreven. | WP0.5 | M | todo |
 | TQ-22 | Aan/uit-regelaar met hysterese als pure logica met host tests. | WP0.8 | S | done (2026-11-26, #16; ADR-021) |
 | TQ-23 | Weekschema op het apparaat (minimaal nachtverlaging); handmatige wijziging geldt tot het volgende schakelmoment; host tests. | WP0.8 | M | done (2026-11-26, #16; ADR-021) |
