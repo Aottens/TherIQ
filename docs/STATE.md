@@ -9,24 +9,25 @@ is staat in `BACKLOG.md`, waarom in `DECISIONS.md`. Herschrijven, nooit aanvulle
   tegelijk in Apple Home en Home Assistant (multi-admin, R3 gehaald). R1 wordt gemeten in de run van TQ-29 (ADR-015).
 - Host tests draaien in CI als job `host-tests` (CMake + CTest + `assert`, ADR-016). Pure logica staat in
   componenten onder `firmware/ketelunit/components/`, zonder IDF-includes; `firmware/host_tests/` test dezelfde bron.
-- De EMS-framelaag staat er: component `ems_frame` (CRC, decode, encode; EMS 1.0 en EMS+), getest met echte
-  telegrammen uit EMS-ESP v3.9.1. De firmware gebruikt hem nog niet; dat doet de EMS-driver (TQ-14).
-- De ketel-API staat er: component `boiler_api` (header-only, ADR-020). Snapshot lezen met `state()`, schrijven met
-  `set_flow_setpoint()`/`set_heating()`; start alleen-lezen. TQ-14 implementeert hem, TQ-24 stuurt de ketel ermee.
-- De kamerregeling staat er als pure logica: component `control` (ADR-021). `OnOffController` (hysterese 0,2/0,2 °C,
-  uit bij een weggevallen of verouderde kamermeting) en `Schedule` (weekschema met nachtverlaging, handmatige wijziging
-  tot het volgende schakelmoment). Nog niet aangeroepen in `main`; dat doet TQ-24.
+- De EMS-keten zonder hardware staat er: `ems_frame` (CRC, decode, encode) → `ems_boiler` (`apply()` zet de
+  broadcasts `0x18`/`0x19` om in `boiler::State`; getest op de vectoren uit de ketelbeschrijving §8 en op de echte
+  storing 2E en het herstel van zo 29-11; offset ≠ 0 overgeslagen, komt in de logs niet voor) → `boiler_api`
+  (snapshot, start alleen-lezen, ADR-020). De firmware gebruikt ze nog niet; dat doet de EMS-driver (TQ-14).
+- De kamerregeling staat er als pure logica: component `control` (hysterese en weekschema, ADR-021). Nog niet
+  aangeroepen in `main`; dat doet TQ-24.
 - HA draait op HA OS op een Raspberry Pi 4 (192.168.50.39) met de Matter-integratie.
-- OpenTherm is geparkeerd tot nader order (ADR-019): eerst werkt TherIQ voor dit huis, via EMS. TQ-16 t/m TQ-21
-  staan onder *Geparkeerd* in de backlog; de gate van fase 0 vraagt geen OpenTherm meer.
-- De eigen ketel is beschreven (TQ-10) in `docs/ketels/nefit-topline-compact-hrc25-cw4.md`, uit de logs in
-  `docs/ketels/logs/`. Alleen EMS 1.0 (ADR-022): aanvoer, retour, modulatie, druk, servicecode in `0x18` elke 10 s;
-  de RC20 (handmatige modus) schrijft elke minuut `0x1A` (90 °C + vermogen %). Testvectoren voor TQ-14 in §8.
+- OpenTherm is geparkeerd tot nader order (ADR-019). TQ-16 t/m TQ-21 staan onder *Geparkeerd* in de backlog.
+- De eigen ketel is beschreven in `docs/ketels/nefit-topline-compact-hrc25-cw4.md`, uit de logs in
+  `docs/ketels/logs/`. Alleen EMS 1.0 (ADR-022). De RC20 (handmatige modus) schrijft elke minuut `0x1A`.
 - EMS-ESP v3.9.1 met het BBQKees-bord hangt nog aan de service-jack, *EMS Tx Mode* Off: zendt niets.
 
 ## Volgende
-TQ-14 (EMS-driver op de C6 met hetzelfde BBQKees-bord): leest `0x18`/`0x19`/`0x34` zoals in de ketelbeschrijving §3,
-host tests op de vectoren uit §8. Daarna TQ-24 (lus sluiten); TQ-15 (schrijven) pas na Aernouts keuze hieronder.
+Build H, TQ-14: EMS-driver op de C6-Zero (UART 9600, break-detectie, alleen luisteren, geen Tx) voedt `ems_boiler`
+en laat aanvoer, retour en modulatie van de eigen ketel zien; gate3-checklist voor de run aan de ketel.
+- **Het BBQKees-bord verhuist** van de klassieke ESP32 met EMS-ESP naar de C6-Zero (ADR-013). Vanaf dan luistert
+  EMS-ESP niet meer mee; wil Aernout een vergelijkingslog, dan eerst nog een korte log met EMS-ESP maken.
+- Het bord is niet galvanisch gescheiden: de C6-Zero aan de ketel via een netadapter voeden, niet via de Mac.
+Daarna TQ-24 (lus sluiten); TQ-15 (schrijven) pas na Aernouts keuze hieronder.
 
 Zodra de SHT45-breakout er is: TQ-07 (SHT45-driver) + TQ-31 (vendor- en productnaam) als één build die toch flasht.
 
@@ -57,13 +58,11 @@ Zodra de SHT45-breakout er is: TQ-07 (SHT45-driver) + TQ-31 (vendor- en productn
 - BOOT 10 s = Matter-fabrieksreset met led-aftelling (ADR-014). Bord niet resetten zonder reden.
 - Een extra controller koppelen: Apple Home → accessoire → Schakel koppelmodus in; die code in de andere app.
 - QR-code lokaal: `uvx --from "qrcode[pil]==8.2" qr "MT:..." > qr.png`; niet de `QRCodeUrl` uit de log (website).
-- De huidige Nefit-thermostaat blijft op de EMS-bus als terugvaloptie tot WP0.8. Daarna voedt de thermostaatkabel (2 aders)
-  het kamerunit-prototype (ADR-018).
+- De RC20 blijft op de EMS-bus als terugvaloptie tot WP0.8; daarna voedt de thermostaatkabel de kamerunit (ADR-018).
 - EMS-ESP v3.9.1: *read-only mode* blokkeert schrijfopdrachten maar niet ruwe `send`-telegrammen (pas dicht in
-  v3.10.0); *EMS Tx Mode* Off zendt helemaal niets. Het BBQKees-bord is niet galvanisch gescheiden: aan de ketel de
-  ESP via een netadapter voeden, niet via de Mac.
-- Lange log op de Mac: eerst `ipconfig getifaddr en0` = `192.168.50.75`, anders komt de syslog nergens aan (viel op
-  2026-11-28 terug naar .147). Logs: `python3 tools/ems_log_stats.py <log>`.
+  v3.10.0); *EMS Tx Mode* Off zendt helemaal niets.
+- Lange log op de Mac: eerst `ipconfig getifaddr en0` = `192.168.50.75`, anders komt de syslog nergens aan.
+  Logs: `python3 tools/ems_log_stats.py <log>`.
 - Waveshare C6-Zero: flashen lukt niet? BOOT ingedrukt houden bij het insteken van USB. Led wil RGB-volgorde
   (`CONFIG_THERIQ_RGB_LED_ORDER_RGB=y`); op de DevKitC-1 waarschijnlijk GRB.
 - Seriële console via USB: `matter onboardingcodes ble`, `matter config`, `matter esp attribute get 0x1 0x201 0x1c`.
