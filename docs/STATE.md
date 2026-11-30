@@ -9,10 +9,11 @@ is staat in `BACKLOG.md`, waarom in `DECISIONS.md`. Herschrijven, nooit aanvulle
   tegelijk in Apple Home en Home Assistant (multi-admin, R3 gehaald). R1 wordt gemeten in de run van TQ-29 (ADR-015).
 - Host tests draaien in CI als job `host-tests` (CMake + CTest + `assert`, ADR-016). Pure logica staat in
   componenten onder `firmware/ketelunit/components/`, zonder IDF-includes; `firmware/host_tests/` test dezelfde bron.
-- De EMS-keten staat er, alleen luisterend: UART1 (`ems_driver/ems_uart.cpp`, break-detectie, TX alleen hoog
-  gehouden) → `ems_driver::EmsBoiler` (afbakenen op de break, tellers) → `ems_frame` → `ems_boiler` (`0x18`/`0x19`)
-  → `boiler_api`-snapshot (ADR-020, ADR-023). `main` logt elke 10 s aanvoer, retour, modulatie, druk, status,
-  servicecode en de tellers. Op de echte bus nog niet gedraaid: dat is de gate-3-run van TQ-14.
+- De EMS-keten staat er, alleen luisterend: UART1 (`ems_driver/ems_uart.cpp`, break-detectie, TX hoog) →
+  `EmsBoiler` (afbakenen op de break, tellers) → `ems_frame` → `ems_boiler` → `boiler_api` (ADR-020, ADR-023).
+  `main` logt elke 10 s waarden en tellers. Op de echte bus nog niet gedraaid: dat is de gate-3-run van TQ-14.
+- De C6-Zero draait sinds 30-11 `0403b87` (opstartlog gecontroleerd), maar is uit Apple Home en HA: het merged
+  image wiste de NVS. Opnieuw koppelen na de run.
 - De kamerregeling staat er als pure logica: component `control` (hysterese en weekschema, ADR-021). Nog niet
   aangeroepen in `main`; dat doet TQ-24.
 - HA draait op HA OS op een Raspberry Pi 4 (192.168.50.39) met de Matter-integratie.
@@ -23,8 +24,8 @@ is staat in `BACKLOG.md`, waarom in `DECISIONS.md`. Herschrijven, nooit aanvulle
 
 ## Volgende
 De run van TQ-14 aan de ketel, met Aernout stap voor stap in de chat: `docs/tests/ems-driver-listen.md`.
-- Eerst de EMS-ESP-waarden noteren als referentie, dan het BBQKees-bord naar de C6-Zero (RX GPIO 2, TX GPIO 3,
-  VCC 3V3). Log via USB met de MacBook op de accu (ADR-023), daarna het bord terug naar EMS-ESP.
+- Flashen en opstartlog zijn gedaan. Rest: EMS-ESP-waarden als referentie, BBQKees-bord naar de C6-Zero (RX 2,
+  TX 3, VCC 3V3), log via USB met de MacBook op de accu (ADR-023), bord terug naar EMS-ESP.
 - `errors` ≈ 0 bewijst dat de break-afhandeling klopt; `polls` per minuut beantwoordt §1 van de ketelbeschrijving.
 Daarna TQ-24 (lus sluiten, wacht ook op TQ-07); TQ-15 (schrijven) pas na Aernouts keuze hieronder.
 
@@ -32,8 +33,9 @@ Zodra de SHT45-breakout er is: TQ-07 (SHT45-driver) + TQ-31 (vendor- en productn
 
 ## Wacht op Aernout
 - **Run TQ-14** aan de ketel (checklist hierboven), daarna merge van het runbestand.
-- **Waterdruk CV**: zakte naar 0,1 bar, storing 2E van zo 01:55 tot het bijvullen om 08:32; warm 2,6 bar. Lek of
-  expansievat laten nakijken (ketelbeschrijving §7), anders kan de 48 u-run (TQ-25) stranden op 2E.
+- **Waterdruk CV**: een radiator lekt (gaat eruit in februari, met de nieuwe douche). Warm 2,6 bar op zo 09:38,
+  1,2 bar op ma 20:10: bijvullen vóór elke lange run, anders strandt de 48 u-run (TQ-25) op 2E. Manometer in de
+  bijkeuken is onbetrouwbaar; `curl -s http://ems-esp.local/api/boiler` → `syspress`.
 - Inkoop (`docs/FASE-0.md`, inkooplijst): bij HobbyElectronica de ESP32-C6 DevKit C 16 MB (HE1251), de rotary
   encoder, de 12 V-voeding en de step-down; bij BerryBase de SHT45 en het 2,9"-e-paper (WS-19408); bij TinyTronics de
   logic analyzer. E-paper en encoder eerst: zonder die twee kan TQ-27 niet beginnen.
@@ -52,8 +54,8 @@ Zodra de SHT45-breakout er is: TQ-07 (SHT45-driver) + TQ-31 (vendor- en productn
   `cmake -S firmware/host_tests -B build/host && cmake --build build/host && ctest --test-dir build/host --output-on-failure`
   Een nieuwe test: testbestand in `firmware/host_tests/`, `add_executable` + `add_test(NAME TQ-nn_...)` erbij.
 - Geen Docker op de Mac en weinig schijfruimte: de firmware bouwt in GitHub Actions. Flashen met de ESP Web Flasher of
-  `uvx --from esptool==5.1.0 esptool --port /dev/cu.usbmodem1101 write-flash 0x0 <bin>`.
-  Flashen **zonder** `erase-flash` behoudt de fabrics; met erase moet opnieuw gekoppeld worden.
+  `uvx --from esptool==5.1.0 esptool --port /dev/cu.usbmodem101 write-flash 0x0 <bin>` (poort: `ls /dev/cu.usbmodem*`).
+  Het CI-image is een merged bin: op 0x0 flashen wist ook de NVS (fabrics weg), met of zonder `erase-flash`.
 - Zonder fabric adverteert het bord maar ~15 min via BLE na het opstarten; daarna eerst resetten, dan koppelen.
 - BOOT 10 s = Matter-fabrieksreset met led-aftelling (ADR-014). Bord niet resetten zonder reden.
 - Een extra controller koppelen: Apple Home → accessoire → Schakel koppelmodus in; die code in de andere app.
