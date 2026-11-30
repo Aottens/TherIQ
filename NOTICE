@@ -11,5 +11,8 @@ EMS-ESP
   License: GPL-3.0-or-later
   Used for: the EMS telegram format and CRC in
   firmware/ketelunit/components/ems_frame/ (from tag v3.9.1,
-  src/core/telegram.cpp), and the real telegrams used as test vectors in
-  firmware/host_tests/ (from tag v3.9.1, src/test/test.cpp).
+  src/core/telegram.cpp), the offsets, scaling and status bits of the
+  boiler telegrams 0x18 and 0x19 in firmware/ketelunit/components/ems_boiler/
+  (from tag v3.9.1, src/devices/boiler.cpp), and the real telegrams used as
+  test vectors in firmware/host_tests/test_ems_frame.cpp (from tag v3.9.1,
+  src/test/test.cpp).
