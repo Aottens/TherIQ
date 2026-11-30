@@ -22,4 +22,23 @@ config THERIQ_RGB_LED_ORDER_RGB
     help
         Most WS2812 LEDs take GRB. Turn this on if red and green appear swapped.
 
+config THERIQ_EMS_RX_GPIO
+    int "EMS interface RX GPIO"
+    range 0 30
+    default 2
+    help
+        UART1 receive pin for the EMS bus. BBQKees EMS Interface Board V3.1,
+        header H1 (VCC, TX, RX, GND): board RX to this pin, board TX to
+        THERIQ_EMS_TX_GPIO (RX to RX, TX to TX, not crossed); VCC to 3V3.
+        On the Waveshare C6-Zero 3V3, GND, GPIO2 and GPIO3 are on the same
+        header; the DevKitC-1 has them too.
+
+config THERIQ_EMS_TX_GPIO
+    int "EMS interface TX GPIO"
+    range 0 30
+    default 3
+    help
+        Connected to the board's TX on header H1 (see THERIQ_EMS_RX_GPIO).
+        Only held high, never driven by the UART: listen-only (TQ-14).
+
 endmenu
