@@ -28,7 +28,6 @@ De run van TQ-14 aan de ketel, met Aernout stap voor stap in de chat: `docs/test
   TX 3, VCC 3V3), log via USB met de MacBook op de accu (ADR-023), bord terug naar EMS-ESP.
 - `errors` ≈ 0 bewijst dat de break-afhandeling klopt; `polls` per minuut beantwoordt §1 van de ketelbeschrijving.
 Daarna TQ-24 (lus sluiten, wacht ook op TQ-07); TQ-15 (schrijven) pas na Aernouts keuze hieronder.
-
 Zodra de SHT45-breakout er is: TQ-07 (SHT45-driver) + TQ-31 (vendor- en productnaam) als één build die toch flasht.
 
 ## Wacht op Aernout
