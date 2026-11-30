@@ -12,7 +12,7 @@ Status: fase 0, bewijs op devkits. Zie [`docs/SPEC.md`](docs/SPEC.md) en [`docs/
 | `firmware/host_tests` | host tests van de pure logica (CMake + CTest, ADR-016) | GPL-3.0-or-later |
 | `firmware/kamerunit` | firmware kamerunit (volgt) | GPL-3.0-or-later |
 | `firmware/ketelsim` | OpenTherm-ketelsimulator (geparkeerd, ADR-019) | GPL-3.0-or-later |
-| `tools` | `ems_syslog_capture.py`: EMS-buslog via syslog (ADR-017); kalibratie (volgt) | GPL-3.0-or-later |
+| `tools` | `ems_syslog_capture.py`: EMS-buslog via syslog (ADR-017); `ems_log_stats.py`: ritme en antwoordtijden uit zo'n log; kalibratie (volgt) | GPL-3.0-or-later |
 | `hardware/ketelunit`, `hardware/kamerunit` | KiCad-projecten (volgt) | CERN-OHL-S-2.0 |
 | `enclosure` | prototypebehuizing in Fusion met STEP/STL ernaast (ADR-012, volgt) | CERN-OHL-S-2.0 |
 | `docs` | spec, beslissingen, testverslagen | CC BY-SA 4.0 |
