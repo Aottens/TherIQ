@@ -15,7 +15,7 @@ Build C: TQ-09 (klaar, #17; run aan de ketel 2026-11-28/29).
 Build D: TQ-11 (klaar, #14).
 Build E: TQ-22 + TQ-23 (klaar, #16).
 Build F: TQ-10 (klaar, #18).
-Build G: TQ-32 (klaar, #PR).
+Build G: TQ-32 (klaar, #19).
 Build H: TQ-14 (UART-driver, gate 3).
 
 ## Fase 0 — bewijs op devkits
@@ -47,7 +47,7 @@ Build H: TQ-14 (UART-driver, gate 3).
 | TQ-29 | Prototype hangt aan de wand; een setpoint via de knop staat binnen 2 s in Apple Home en HA; met de WAN-kabel uit blijft dat werken, ook tussen Apple Home en HA (R1, ADR-015; sectie R1 van `docs/tests/matter-pairing.md`). | WP0.9, R1 | S | todo |
 | TQ-30 | Home Assistant draait met de Matter-integratie (Matter Server) en IPv6 aan op de netwerkinterface, in hetzelfde netwerk als de ketelunit. | WP0.2, R3 | S | done (2026-11-23, HA OS op RPi 4; run `docs/tests/runs/2026-11-23-TQ-06.md`) |
 | TQ-31 | Basic Information toont TherIQ als vendor- en productnaam en een echte hardwareversie in plaats van `TEST_VENDOR`/`TEST_PRODUCT`/`TEST_VERSION`; zichtbaar in HA. | WP0.2 | S | todo |
-| TQ-32 | Component `ems_boiler` decodeert de broadcasts `0x18` (UBAMonitorFast) en `0x19` (UBAMonitorSlow) van de ketel naar `boiler_api::State`; host tests op de vectoren uit de ketelbeschrijving §8 en op het storingstelegram 2E. | WP0.5 | M | todo |
+| TQ-32 | Component `ems_boiler` decodeert de broadcasts `0x18` (UBAMonitorFast) en `0x19` (UBAMonitorSlow) van de ketel naar `boiler_api::State`; host tests op de vectoren uit de ketelbeschrijving §8 en op het storingstelegram 2E. | WP0.5 | M | done (2026-11-30, #19) |
 
 ## Geparkeerd: OpenTherm (ADR-019)
 
